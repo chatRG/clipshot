@@ -1,48 +1,58 @@
 import AppKit
-import Carbon
+import Foundation
 
-let hotKeySignature = OSType(0x434C4950)
+let targetDomain = "com.apple.screencapture" as CFString
+let targetKey = "target" as CFString
 
-func captureToClipboard() {
-    let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-    process.arguments = ["-i", "-c"]
-    try? process.run()
+func screenshotTarget() -> String? {
+    CFPreferencesSynchronize(targetDomain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+    return CFPreferencesCopyValue(targetKey, targetDomain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? String
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+func setScreenshotTarget(_ target: String) {
+    CFPreferencesSetValue(targetKey, target as CFString, targetDomain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+    CFPreferencesSynchronize(targetDomain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+    process.arguments = ["SystemUIServer"]
+    try? process.run()
+    process.waitUntilExit()
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
-    private var hotKey: EventHotKeyRef?
+    private var toggleItem: NSMenuItem!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "ClipShot")
 
+        toggleItem = NSMenuItem(title: "Copy screenshots to clipboard", action: #selector(toggle), keyEquivalent: "")
+        toggleItem.target = self
+
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "⌘⇧4 copies the selection to the clipboard", action: nil, keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Nothing is written to disk", action: nil, keyEquivalent: ""))
-        menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Turn off the macOS ⌘⇧4 shortcut once:", action: nil, keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "System Settings ▸ Keyboard ▸ Keyboard Shortcuts ▸ Screenshots", action: nil, keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Uncheck “Save picture of selected area as a file”", action: nil, keyEquivalent: ""))
+        menu.delegate = self
+        menu.addItem(toggleItem)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit ClipShot", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
+    }
 
-        var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
-            captureToClipboard()
-            return noErr
-        }, 1, &eventType, nil, nil)
+    func menuWillOpen(_ menu: NSMenu) {
+        refreshToggle()
+    }
 
-        RegisterEventHotKey(
-            UInt32(kVK_ANSI_4),
-            UInt32(cmdKey | shiftKey),
-            EventHotKeyID(signature: hotKeySignature, id: 1),
-            GetApplicationEventTarget(),
-            0,
-            &hotKey
-        )
+    @objc private func toggle() {
+        setScreenshotTarget(isClipboard ? "file" : "clipboard")
+        refreshToggle()
+    }
+
+    private var isClipboard: Bool {
+        screenshotTarget() == "clipboard"
+    }
+
+    private func refreshToggle() {
+        toggleItem.state = isClipboard ? .on : .off
     }
 }
 
