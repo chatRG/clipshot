@@ -1,5 +1,7 @@
 # ClipShot
 
+![ClipShot — Screenshot. Paste. Done. Every capture goes to your clipboard; nothing lands on your Desktop.](docs/hero.png)
+
 Menu-bar switch that sends every macOS screenshot straight to the clipboard, with no file written to disk.
 
 [![Download ClipShot for macOS](https://img.shields.io/badge/Download-ClipShot.dmg-blue?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/chatRG/clipshot/releases/latest/download/ClipShot.dmg)
