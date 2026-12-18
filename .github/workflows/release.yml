@@ -16,9 +16,12 @@ jobs:
       - name: Build
         run: ./build.sh
       - name: Package
-        run: ditto -c -k --keepParent ClipShot.app ClipShot.zip
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist)
+          pkgbuild --identifier local.clipshot --version "$version" --component ClipShot.app --install-location /Applications ClipShot.pkg
+          pkgutil --payload-files ClipShot.pkg
       - name: Publish
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" ClipShot.zip --title "ClipShot $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" ClipShot.pkg --title "ClipShot $GITHUB_REF_NAME" --generate-notes

@@ -2,7 +2,7 @@
 
 Menu-bar switch that makes every macOS screenshot go straight to the clipboard, with no file written to disk.
 
-[![Download ClipShot for macOS](https://img.shields.io/badge/Download-ClipShot.zip-blue?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/chatRG/clipshot/releases/latest/download/ClipShot.zip)
+[![Download ClipShot for macOS](https://img.shields.io/badge/Download-ClipShot.pkg-blue?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/chatRG/clipshot/releases/latest/download/ClipShot.pkg)
 
 ## How it works
 
@@ -17,9 +17,12 @@ The setting is macOS's, so it stays in effect after ClipShot quits — the app i
 
 ## Install
 
-1. Download `ClipShot.zip` from the [latest release](https://github.com/chatRG/clipshot/releases/latest) or with the button above.
-2. Unzip, move `ClipShot.app` to Applications, and open it.
-3. The app is ad-hoc signed and not notarized, so if macOS blocks the first launch: right-click `ClipShot.app` → Open.
+1. Click the download button above (or open the [latest release](https://github.com/chatRG/clipshot/releases/latest)) to get `ClipShot.pkg`.
+2. Double-click `ClipShot.pkg`, click **Install** — `ClipShot.app` lands in Applications.
+3. If macOS blocks the package because the app is ad-hoc signed and not notarized: allow it in System Settings ▸ Privacy & Security ▸ **Open Anyway** (macOS 14 and earlier: right-click `ClipShot.pkg` ▸ Open).
+4. Open ClipShot from Applications; the camera icon appears in the menu bar.
+
+`.app` bundles are folders and GitHub release assets must be single files, so the app ships in Apple's standard one-click installer (`ClipShot.pkg`).
 
 Add it to Login Items if you want it always running.
 
@@ -34,4 +37,4 @@ Needs Xcode Command Line Tools (`xcode-select --install`).
 open ClipShot.app
 ```
 
-`build.sh` compiles a universal (arm64 + x86_64) binary and ad-hoc signs `ClipShot.app`. Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the app and attaches `ClipShot.zip` to the GitHub release.
+`build.sh` compiles a universal (arm64 + x86_64) binary and ad-hoc signs `ClipShot.app`. Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the app, packages it as `ClipShot.pkg`, and attaches that to the GitHub release.
